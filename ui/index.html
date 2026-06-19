@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Multi-Agent Loan Approvals Operational Matrix</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1117;
+            --bg-secondary: #1a1d27;
+            --border-color: #2a2d3a;
+            --text-main: #e1e4ea;
+            --accent-amber: #e8a84c;
+            --accent-green: #4ade80;
+            --accent-red: #f87171;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'IBM Plex Sans', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            padding: 16px 24px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .conn-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+        }
+
+        .main-workspace {
+            display: grid;
+            grid-template-columns: 340px 1fr 360px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .panel {
+            padding: 20px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        h3 {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--accent-amber);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #8892b0;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            background: #141721;
+            border: 1px solid var(--border-color);
+            color: white;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            background: var(--accent-amber);
+            color: black;
+            font-weight: 600;
+            width: 100%;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #f0b865;
+        }
+
+        .agent-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #2e3440;
+            color: #d8dee9;
+        }
+
+        .status-running {
+            background: #4c566a;
+            color: #eceff4;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-complete {
+            background: #2e7d32;
+            color: #e8f5e9;
+        }
+
+        .feed-container {
+            background: #0b0d12;
+            flex: 1;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg-box {
+            background: var(--bg-secondary);
+            border-left: 3px solid var(--accent-amber);
+            padding: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #8892b0;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .audit-row {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent-green);
+            line-height: 1.4;
+        }
+
+        .decision-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.6;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>Band Multi-Agent Decision Ledger Matrix Dashboard</div>
+        <div class="conn-badge" id="conn-indicator">● LIVE</div>
+    </header>
+
+    <div class="main-workspace">
+        <div class="panel">
+            <h3>Intake Pipeline Frame</h3>
+            <div class="form-group">
+                <label>Applicant Legal Identity Name</label>
+                <input type="text" id="name" class="form-input" value="Aisha Patel">
+            </div>
+            <div class="form-group">
+                <label>Annual Liquidity Income ($)</label>
+                <input type="number" id="income" class="form-input" value="95000">
+            </div>
+            <div class="form-group">
+                <label>Loan Capital Underwrite Request ($)</label>
+                <input type="number" id="amount" class="form-input" value="340000">
+            </div>
+            <div class="form-group">
+                <label>Credit Bureau Benchmark Score</label>
+                <input type="number" id="credit" class="form-input" value="710">
+            </div>
+            <div class="form-group">
+                <label>Debt-To-Income Allocation Ratio</label>
+                <input type="text" id="dti" class="form-input" value="0.31">
+            </div>
+            <button class="btn" style="margin-bottom:24px;" onclick="dispatchSystemPipeline()">Dispatch
+                Pipeline</button>
+
+            <h3>Cluster Node Status Tracking</h3>
+            <div class="agent-card"><span>Intake Agent</span><span class="status-pill" id="status-intake">PENDING</span>
+            </div>
+            <div class="agent-card"><span>Credit Risk Agent</span><span class="status-pill"
+                    id="status-credit">PENDING</span></div>
+            <div class="agent-card"><span>Fraud Detection Agent</span><span class="status-pill"
+                    id="status-fraud">PENDING</span></div>
+            <div class="agent-card"><span>Compliance Agent</span><span class="status-pill"
+                    id="status-compliance">PENDING</span></div>
+            <div class="agent-card"><span>Decision Orchestrator</span><span class="status-pill"
+                    id="status-orchestrator">PENDING</span></div>
+        </div>
+
+        <div class="panel" style="border-right: 1px solid var(--border-color); background: #0c0e14;">
+            <h3>Live Band Shared Context Room Log</h3>
+            <div class="feed-container" id="chat-scroller"></div>
+
+            <div class="decision-panel" id="dossier-card">
+                <h4 style="margin:0 0 10px 0; font-size:0.9rem; text-transform:uppercase; color:var(--accent-amber);">
+                    Consolidated Pipeline Verification Dossier</h4>
+                <div style="font-size:1.1rem; font-weight:600; margin-bottom:15px;">Composite Metric Assessment: <span
+                        id="lbl-composite" style="color:var(--accent-green);">--</span></div>
+                <input type="text" id="tx-notes" class="form-input"
+                    placeholder="Append underwriting verification audit authorization clearance notes..."
+                    style="margin-bottom:12px;">
+                <div style="display:flex; gap:12px;">
+                    <button class="btn" style="background:var(--accent-green); color:black;"
+                        onclick="executeFinalAction('APPROVED')">Approve Underwrite</button>
+                    <button class="btn" style="background:var(--accent-red); color:white;"
+                        onclick="executeFinalAction('DECLINED')">Decline Request</button>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-top:15px;">
+                <input type="text" id="tx-query" class="form-input"
+                    placeholder="Ask agent cluster clarifying details..." style="margin:0;">
+                <button class="btn" style="width:100px;" onclick="dispatchClarifyingQuery()">Ask Cluster</button>
+            </div>
+        </div>
+
+        <div class="panel" style="border-right:none;">
+            <h3>Immutable Cryptographic Security Ledger</h3>
+            <div id="ledger-box" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+
+    <script>
+        let room_session_id = "";
+        const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws`);
+
+        ws.onmessage = (event) => {
+            const packet = JSON.parse(event.data);
+            const { type, agent_id, data } = packet;
+
+            if (type === "AGENT_UPDATE") {
+                let targetId = "";
+                if (agent_id === "intake-001") targetId = "status-intake";
+                if (agent_id === "credit-001") targetId = "status-credit";
+                if (agent_id === "fraud-001") targetId = "status-fraud";
+                if (agent_id === "compliance-001") targetId = "status-compliance";
+                if (agent_id === "orchestrator-001") targetId = "status-orchestrator";
+
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.innerText = data.status;
+                    el.className = "status-pill " + (data.status === "RUNNING" ? "status-running" : data.status === "COMPLETE" ? "status-complete" : "");
+                    if (data.score !== undefined) el.innerText += ` (${data.score})`;
+                }
+            }
+            else if (type === "BAND_MESSAGE") {
+                const row = document.createElement("div");
+                row.className = "msg-box";
+                row.innerHTML = `<div class="msg-header"><span>${data.sender}</span></div><div>${data.content}</div>`;
+                const scroller = document.getElementById("chat-scroller");
+                scroller.appendChild(row);
+                scroller.scrollTop = scroller.scrollHeight;
+            }
+            else if (type === "AUDIT_APPEND") {
+                const row = document.createElement("div");
+                row.className = "audit-row";
+                row.innerHTML = `[VERIFIED ARTIFACT CHAIN]<br>ACTOR: ${data.actor}<br>ACTION: ${data.action}<br>HASH PRV: <span style="color:#e8a84c;">${data.hash.substring(0, 20)}...</span>`;
+                document.getElementById("ledger-box").prepend(row);
+            }
+            else if (type === "DECISION") {
+                document.getElementById("dossier-card").style.display = "block";
+                // FIXED: Changed data.overall_recommendation to data.recommendation to match backend packet structure
+                document.getElementById("lbl-composite").innerText = `${data.composite_score} [TRACK: ${data.recommendation}]`;
+            }
+        };
+
+        ws.onclose = () => {
+            document.getElementById("conn-indicator").innerText = "○ DISCONNECTED";
+            document.getElementById("conn-indicator").style.color = "#e8a84c";
+        };
+
+        async function dispatchSystemPipeline() {
+            document.getElementById("chat-scroller").innerHTML = "";
+            document.getElementById("ledger-box").innerHTML = "";
+
+            const payload = {
+                applicant_id: "app_" + Math.floor(Math.random() * 100000),
+                full_name: document.getElementById("name").value,
+                annual_income: parseFloat(document.getElementById("income").value),
+                loan_amount: parseFloat(document.getElementById("amount").value),
+                loan_term_years: 20,
+                credit_score: parseInt(document.getElementById("credit").value),
+                employment_years: 6.5,
+                debt_to_income_ratio: parseFloat(document.getElementById("dti").value),
+                purpose: "HOME",
+                documents_submitted: ["payslip.pdf", "id_verification.pdf"],
+                kyc_completeness: 0.95
+            };
+
+            const res = await fetch("/api/applications", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const out = await res.json();
+            room_session_id = out.workflow_id;
+        }
+
+        async function dispatchClarifyingQuery() {
+            const msg = document.getElementById("tx-query").value;
+            if (!msg || !room_session_id) return;
+            document.getElementById("tx-query").value = "";
+
+            await fetch(`/api/applications/${room_session_id}/underwriter`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg })
+            });
+        }
+
+        async function executeFinalAction(decision) {
+            const notes = document.getElementById("tx-notes").value;
+            await fetch(`/api/applications/${room_session_id}/decision`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ decision, notes })
+            });
+            alert(`Dossier finalized status submitted: ${decision}. Room context verified and sealed.`);
+        }
+    </script>
+</body>
+
+</html>
